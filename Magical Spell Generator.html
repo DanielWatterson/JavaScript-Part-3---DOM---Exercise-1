@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="MSG.css">
+    <title>Magical Spell Generator</title>
+
+</head>
+
+<body>
+    <div class="container">
+        <h1>Welcome to the Magical Spell Generator!</h1>
+        
+        <p>BEHOLD, THE INGREDIENT LIST FOR SPELLS!!</p>
+        <div>
+            <ul id="ingredientsList">
+                <li>Dragon Scale</li>
+                <li>Phoenix Feather</li>
+                <li>Unicorn Horn</li>
+                <li>Fairy Dust</li>
+                <li>Mermaid Tear</li>
+            </ul>
+        </div>
+
+        <div class="buttons">
+            <button id="generateButton">Generate Spell</button>
+            <button id="resetButton">Reset Spells</button>
+        </div>
+
+        <div id="outputDisplay"></div>
+        
+        <div id="spellArea">
+            <p>Your magical spells will appear here...</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const generateButton = document.getElementById('generateButton');
+            const resetButton = document.getElementById('resetButton');
+            const ingredientsList = document.getElementById('ingredientsList');
+            const spellArea = document.getElementById('spellArea');
+            const outputDisplay = document.getElementById('outputDisplay');
+            
+            // Function to generate random color - for the spellArea (this is the background)
+            function getRandomColor() {
+                const colors = [
+                    'linear-gradient(135deg, #6a11cb 0%, #2575fc 100%)',
+                    'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+                    'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+                    'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)',
+                    'linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)',
+                    'linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%)',
+                    'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)',
+                    'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                ];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+            
+            // Function to display countdown and then the spell (Once the countdown ends, the spell is generated)
+            function showCountdownAndSpell() {
+                // Disable button during countdown - so that you don't continously press the button.
+                generateButton.disabled = true;
+                
+                // Clear spell area and show countdown message because everyone wants to know the time it takes
+                spellArea.innerHTML = '';
+                outputDisplay.textContent = 'Casting spell...';
+                
+                let count = 3;
+                
+                // Create countdown element - for obvious countdown reasons.
+                const countdownElement = document.createElement('div');
+                countdownElement.classList.add('countdown');
+                countdownElement.textContent = count;
+                spellArea.appendChild(countdownElement);
+                
+                const countdownInterval = setInterval(() => {
+                    count--;
+                    countdownElement.textContent = count;
+                    
+                    if (count <= 0) {
+                        clearInterval(countdownInterval);
+                        
+                        const randomIndex = Math.floor(Math.random() * ingredientsList.children.length);
+                        const randomIngredient = ingredientsList.children[randomIndex].textContent;
+                         
+                        spellArea.style.background = getRandomColor();
+                        
+                        // Remove countdown upon completion and show the spell
+                        spellArea.innerHTML = '';
+                        
+                        // Creates a new spell item element with the random ingredient
+                        const spellItem = document.createElement('div');
+                        spellItem.classList.add('spell-item');
+                        spellItem.textContent = randomIngredient;
+                        
+                        // Line adds the new ingredient to the spellArea
+                        spellArea.appendChild(spellItem);
+                        
+                        // This will update the output display
+                        outputDisplay.textContent = 'Spell Generated!';
+                        
+                        generateButton.disabled = false;
+                    }
+                }, 1000);
+            }
+            
+            generateButton.addEventListener('click', showCountdownAndSpell);
+            
+            resetButton.addEventListener('click', function() {
+                spellArea.innerHTML = '<p>Your magical spells will appear here...</p>';
+                spellArea.style.background = 'rgba(0, 0, 0, 0.2)';
+                outputDisplay.textContent = 'Spells cleared!';
+                
+                setTimeout(() => {
+                    outputDisplay.textContent = '';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
